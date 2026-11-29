@@ -145,6 +145,7 @@ export function buildSnapshot(input) {
             to: t.end_address ?? '',
             purpose: t.purpose?.trim() ?? '',
             partner: t.partner_name?.trim() ?? '',
+            ...(t.details?.driver?.trim() ? { driver: t.details.driver.trim() } : {}),
             km,
             fuelHuf: fuelCost(km, dl, filler),
             amortizationHuf: km * perKm,

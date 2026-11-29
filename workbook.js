@@ -252,6 +252,26 @@ function logCells(line, month) {
   return [dateCell(line.date, month), [from ?? '', 'cell'], [to ?? '', 'cell'], [line.from ?? '', 'cell'], [line.to ?? '', 'cell'], [line.purpose ?? '', 'cell'], [line.partner ?? '', 'cell'], [line.km ?? 0, 'cellInt'], [fuel, 'cellInt'], [amortization, 'cellInt'], [fuel + amortization, 'cellInt']];
 }
 
+/**
+ * Column layout of a trip log. "Gépkocsivezető" is added after the partner only when a trip of the
+ * month was driven by someone else on the car (two drivers, one car); otherwise the log is unchanged.
+ */
+function logLayout(lines, share) {
+  const driver = lines.some((l) => l.driver);
+  const at = (arr, item) => (driver ? [...arr.slice(0, 7), item, ...arr.slice(7)] : arr);
+  const cols = (share ? 8 : 11) + (driver ? 1 : 0);
+  const offset = driver ? 1 : 0;
+  return {
+    driver,
+    cols,
+    head: at([...LOG_HEAD, ...LOG_MONEY], 'Gépkocsivezető').slice(0, cols),
+    numeric: [7, 8, 9, 10].map((i) => i + offset),
+    widths: at(LOG_WIDTHS, 22).slice(0, cols),
+    cells: (l, month) => at(logCells(l, month), [l.driver ?? '', 'cell']).slice(0, cols),
+    last: String.fromCharCode(64 + cols),
+  };
+}
+
 const headRow = (labels, numeric) => ({ height: 32, cells: labels.map((l, i) => [l, numeric.includes(i) ? 'headNum' : 'head']) });
 
 function shareSheet(c) {
@@ -350,22 +370,22 @@ function logSheet(c) {
   const lines = s.lines ?? [];
   const share = isShareLog(s);
   const facts = [o.start !== null && `Km-óra: ${o.start.toLocaleString('hu-HU')} → ${o.end === null ? '–' : o.end.toLocaleString('hu-HU')} km`, !share && s.norm_l_per_100km != null && `${comma(s.norm_l_per_100km)} l/100 km`, !share && s.price_label, share && `Üzleti arány: ${pct(s.business_share_pct)}`].filter(Boolean).join(' · ');
-  const cols = share ? 8 : 11;
+  const layout = logLayout(lines, share);
   const rows = [
     { cells: [[`Útnyilvántartás${draftMark(c)}`, 'title']], height: 32 },
     { cells: [[whoLine(c), 'sub']] },
     { cells: [[facts, 'sub']] },
-    headRow([...LOG_HEAD, ...LOG_MONEY].slice(0, cols), [7, 8, 9, 10]),
-    ...(lines.length ? lines.map((l) => ({ cells: logCells(l, c.month).slice(0, cols) })) : [{ cells: [['Ebben a hónapban nem volt üzleti út.', 'cell']] }]),
-    { fill: 'totalText', height: 24, cells: [['Üzleti km összesen', 'totalText'], ...Array(6).fill(['', 'totalText']), [s.business_km ?? 0, 'totalInt'], ...(share ? [] : [[s.fuel_cost_huf ?? 0, 'totalInt'], [s.amortization_huf ?? 0, 'totalInt'], [s.total_huf ?? 0, 'totalInt']])] },
+    headRow(layout.head, layout.numeric),
+    ...(lines.length ? lines.map((l) => ({ cells: layout.cells(l, c.month) })) : [{ cells: [['Ebben a hónapban nem volt üzleti út.', 'cell']] }]),
+    { fill: 'totalText', height: 24, cells: [['Üzleti km összesen', 'totalText'], ...Array(layout.driver ? 7 : 6).fill(['', 'totalText']), [s.business_km ?? 0, 'totalInt'], ...(share ? [] : [[s.fuel_cost_huf ?? 0, 'totalInt'], [s.amortization_huf ?? 0, 'totalInt'], [s.total_huf ?? 0, 'totalInt']])] },
   ];
   const lineFuel = lines.reduce((sum, l) => sum + (l.fuelHuf ?? 0), 0);
   const merges = [];
   if (!share && lineFuel !== (s.fuel_cost_huf ?? 0)) {
     rows.push({ cells: [] }, { height: 18, cells: [[`A soronkénti Ft kerekített. A havi összeg az összes km-ből számolódik, ezért pár forinttal eltérhet a sorok összegétől (${s.business_km} km × ${comma(s.norm_l_per_100km)} l/100 km × ${comma(s.fuel_price_huf_per_l)} Ft/l).`, 'note']] });
-    merges.push(`A${rows.length}:K${rows.length}`);
+    merges.push(`A${rows.length}:${layout.last}${rows.length}`);
   }
-  return { name: 'Útnyilvántartás', widths: LOG_WIDTHS.slice(0, cols), rows, freeze: 4, repeat: 4, merges, filter: lines.length ? `A4:${share ? 'H' : 'K'}${4 + lines.length}` : undefined };
+  return { name: 'Útnyilvántartás', widths: layout.widths, rows, freeze: 4, repeat: 4, merges, filter: lines.length ? `A4:${layout.last}${4 + lines.length}` : undefined };
 }
 
 /** Receipts and napidíj of one or more closes, or null when there are none. */
@@ -447,20 +467,22 @@ export function yearWorkbook(closes, year) {
   ];
   const summary = { name: `${year} összesítő`, widths: [17, 11, 10, 10, 11, 10, 13, 13, 13, 11, 11, 14, ...(anyShare ? [10] : []), ...(showOpen ? [9] : [])], rows, freeze: 4, repeat: 4 };
 
-  const lines = list.flatMap((c) => (c.snapshot?.lines ?? []).map((l) => ({ cells: logCells(l, c.month) })));
+  const yearLines = list.flatMap((c) => (c.snapshot?.lines ?? []).map((l) => ({ l, month: c.month })));
+  const layout = logLayout(yearLines.map((x) => x.l), false);
+  const lines = yearLines.map(({ l, month }) => ({ cells: layout.cells(l, month) }));
   const trips = {
     name: 'Összes út',
-    widths: LOG_WIDTHS,
+    widths: layout.widths,
     rows: [
       { cells: [['Összes üzleti út', 'title']], height: 32 },
       { cells: [[[year, who].filter(Boolean).join(' · '), 'sub']] },
       { cells: [] },
-      headRow([...LOG_HEAD, ...LOG_MONEY], [7, 8, 9, 10]),
+      headRow(layout.head, layout.numeric),
       ...lines,
     ],
     freeze: 4,
     repeat: 4,
-    filter: `A4:K${4 + lines.length}`,
+    filter: `A4:${layout.last}${4 + lines.length}`,
   };
   const costs = costsSheet(list, [year, who].filter(Boolean).join(' · '));
   return buildXlsx([summary, ...(lines.length ? [trips] : []), ...(costs ? [costs] : [])]);
