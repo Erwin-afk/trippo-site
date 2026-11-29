@@ -75,6 +75,10 @@ body.landing { background: linear-gradient(180deg, var(--card) 0, var(--bg) 620p
 .pill { display: inline-block; font-size: 13px; font-weight: 700; padding: 3px 10px; border-radius: 999px; white-space: nowrap; }
 .pill.ok { background: #dbf3e9; color: #0a6b50; }
 .pill.wait { background: #fdf1dc; color: #8a5400; }
+/* "Szólok neki" next to a missing month: small, so the row stays one line on a laptop. */
+.remind { margin-left: 8px; padding: 4px 10px; font-size: 13px; border-radius: 999px; }
+.remind.remind-done { color: var(--accent); border-color: var(--accent); }
+@media (max-width: 560px) { .remind { display: block; margin: 6px 0 0; } }
 @media (prefers-color-scheme: dark) {
   .pill.ok { background: #10291f; color: #3ddc97; }
   .pill.wait { background: #3a2a10; color: #ffb224; }

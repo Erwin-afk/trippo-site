@@ -274,7 +274,7 @@ function dashboardView(clients, demo) {
     const kms = months.reduce((s, m) => s + (m.km || 0), 0);
     return `<tr data-id="${esc(c.id)}"${ok ? '' : ' class="row-wait"'}>
       <td><a class="row-link" href="${base}${esc(c.id)}">${esc(c.name || 'Névtelen ügyfél')}</a><span class="sub">${esc(c.plates.join(', ') || 'Még nincs lezárt hónap')}</span></td>
-      <td><span class="pill ${ok ? 'ok' : 'wait'}">${ok ? `${ICON_CHECK} Lezárva` : isReopened(c, wanted) ? 'Javítás alatt' : 'Hiányzik'}</span></td>
+      <td><span class="pill ${ok ? 'ok' : 'wait'}">${ok ? `${ICON_CHECK} Lezárva` : isReopened(c, wanted) ? 'Javítás alatt' : 'Hiányzik'}</span>${ok || isReopened(c, wanted) ? '' : `<button class="remind" data-remind="${esc(c.id)}" aria-label="Emlékeztető e-mail ${esc(c.name || 'az ügyfélnek')}">Szólok neki</button>`}</td>
       <td class="num hide-sm">${km(kms)}</td>
       <td class="num">${total ? huf(total) : '–'}</td>
     </tr>`;
@@ -290,6 +290,28 @@ function dashboardView(clients, demo) {
     const body = document.getElementById('rows');
     body.innerHTML = shown.map(row).join('') || '<tr><td colspan="4" class="muted">Nincs találat.</td></tr>';
     body.querySelectorAll('tr[data-id]').forEach((tr) => tr.addEventListener('click', () => (location.hash = base.slice(1) + tr.dataset.id)));
+    body.querySelectorAll('[data-remind]').forEach((b) => b.addEventListener('click', (ev) => remind(ev, b)));
+  };
+  // "Szólok neki": one e-mail to the client to close the month (at most once a week per client).
+  const REMIND_ERRORS = {
+    already: 'Ezen a héten már szóltunk neki.',
+    closed: 'Közben lezárta.',
+    off: 'Kikapcsolta a Trippo e-mailjeit.',
+    too_many: 'Mára elérted a napi keretet.',
+  };
+  const remind = async (ev, b) => {
+    ev.stopPropagation();
+    if (b.disabled) return;
+    b.disabled = true;
+    b.textContent = 'Küldöm…';
+    try {
+      if (!demo) await call({ action: 'remind', id: b.dataset.remind, month: wanted });
+      b.textContent = 'Elküldve';
+      b.classList.add('remind-done');
+    } catch (e) {
+      b.textContent = REMIND_ERRORS[e.message] || 'Nem sikerült';
+      if (!REMIND_ERRORS[e.message]) b.disabled = false;
+    }
   };
   on('#month-xlsx', 'click', async (ev) => {
     const button = ev.currentTarget;
