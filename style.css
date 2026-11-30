@@ -449,3 +449,9 @@ main.landing { max-width: none; padding: 0; }
 .season-year-list b { color: var(--accent); }
 .season-year-list span { color: var(--muted); font-size: 15px; line-height: 1.45; }
 @media (max-width: 760px) { .season-year-list { grid-template-columns: 1fr; } .season-year-card { padding: 20px; } }
+
+/* Home hero on phones: a shorter lead and two equal buttons, so the first screen is the promise and the action. */
+@media (max-width: 520px) {
+  .hero-home .lead { font-size: 17px; }
+  .hero-home .cta .btn { flex: 1 1 100%; text-align: center; }
+}
