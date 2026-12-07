@@ -21,6 +21,7 @@ Key facts:
 - [Comparing mileage log apps](https://trippo.hu/utnyilvantarto-app-osszehasonlitas): 10 criteria to check before choosing, with Trippo's own answers
 - [Mileage log app and battery](https://trippo.hu/utnyilvantarto-app-akkumulator): why GPS recording uses battery and how to check it on iPhone
 - [Mileage reimbursement calculator](https://trippo.hu/kalkulator): fuel by norm and NAV price plus 15 Ft/km
+- [Trip cost calculator](https://trippo.hu/utikoltseg-kalkulator): what a car trip costs, the tax-free business-trip amount (norm, NAV price, 15 Ft/km) and commuting (30 Ft/km)
 - [NAV fuel prices](https://trippo.hu/nav-uzemanyagar): the monthly NAV fuel price, updated every month
 - [Travel order online](https://trippo.hu/kikuldetesi-rendelveny-online): fill in a kiküldetési rendelvény in the browser
 - [For accountants](https://trippo.hu/konyvelo): the accountant portal
@@ -33,6 +34,8 @@ Key facts:
 - [Sole trader's car](https://trippo.hu/egyeni-vallalkozo-auto)
 - [Kft. owner's own car](https://trippo.hu/kft-tulajdonos-sajat-auto)
 - [Commuting reimbursement](https://trippo.hu/munkaba-jaras)
+- [Company car tax 2027 (new bands above 120 kW, hybrids taxable)](https://trippo.hu/cegautoado)
+- [Car costs in the personal income tax return](https://trippo.hu/szja-bevallas-auto)
 - [Mileage allowance 2027 (15 Ft/km and the monthly NAV price)](https://trippo.hu/kilometerpenz-2027)
 - [Domestic per diem (napidíj, 500 Ft, taxable)](https://trippo.hu/napidij)
 - [Foreign business trips (tax-free per diem up to 15 EUR a day, own car)](https://trippo.hu/kulfoldi-kikuldetes)

@@ -9,12 +9,16 @@
 .calc-result { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 8px 18px; margin: 16px 0 8px; }
 .calc-result div { display: flex; justify-content: space-between; gap: 16px; padding: 10px 0; border-bottom: 1px solid var(--line); }
 .calc-result div:last-child { border-bottom: 0; }
+.calc-result div[hidden] { display: none; }
 .calc-result span { color: var(--muted); }
 .calc-result b { white-space: nowrap; font-variant-numeric: tabular-nums; }
 /* The norm calculator's "how it was counted" line is text, not a number: it may wrap. */
 .calc-result b.norm-how { white-space: normal; text-align: right; font-weight: 600; }
 .calc-result .sum span { color: var(--text); font-weight: 700; }
 .calc-result .sum b { font-size: 20px; }
+.calc-form label small.muted { display: block; margin-top: 6px; font-size: 13px; font-weight: 400; }
+.calc-form label.check { display: flex; align-items: center; gap: 10px; min-height: 44px; align-self: end; }
+.calc-form label.check input { width: 22px; height: 22px; margin: 0; padding: 0; flex: none; accent-color: var(--accent); }
 @media (max-width: 520px) { .calc-form { grid-template-columns: 1fr; } }
 
 /* Online kiküldetési rendelvény (kikuldetesi-rendelveny-online.html). */

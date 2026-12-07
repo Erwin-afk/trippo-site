@@ -188,6 +188,8 @@ main.doc h2[id] { scroll-margin-top: 80px; }
 .guides b { display: block; margin-bottom: 4px; }
 .guides span { color: var(--muted); font-size: 14px; }
 .lead-doc { font-size: 19px; color: var(--muted); }
+.tax-note { margin: 0 0 24px; padding: 12px 16px; border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 12px; background: var(--card); color: var(--muted); font-size: 15px; line-height: 1.5; }
+.tax-foot { margin-top: 12px; }
 .guide-cta { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 24px; margin-top: 32px; }
 main.doc .guide-cta h2 { margin: 0 0 6px; padding: 0; border: 0; }
 .guide-cta .btn { color: var(--on-accent); }
