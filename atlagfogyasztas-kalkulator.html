@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="apple-itunes-app" content="app-id=6825511759">
+<title>Átlagfogyasztás kalkulátor: l/100 km, Ft/km és a NAV-norma</title>
+<meta name="description" content="Átlagfogyasztás kalkulátor: a tankolt literből és a km-ből kiszámolja a l/100 km-t, a km-enkénti költséget, és összeveti a NAV szerinti normával.">
+<link rel="canonical" href="https://trippo.hu/atlagfogyasztas-kalkulator">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Trippo">
+<meta property="og:locale" content="hu_HU">
+<meta property="og:title" content="Átlagfogyasztás kalkulátor: l/100 km, Ft/km és a NAV-norma">
+<meta property="og:description" content="Mennyit fogyaszt valójában az autód? Átlagfogyasztás teletankolásból, költség km-enként, és összevetés a NAV-normával. Ingyen, belépés nélkül.">
+<meta property="og:url" content="https://trippo.hu/atlagfogyasztas-kalkulator">
+<meta property="og:image" content="https://trippo.hu/images/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.png">
+<link rel="stylesheet" href="style.css">
+<script src="consent.js" defer></script>
+<script src="android.js" defer></script>
+<script src="seasonal.js" defer></script>
+<link rel="stylesheet" href="kalkulator.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Átlagfogyasztás kalkulátor","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","inLanguage":"hu","url":"https://trippo.hu/atlagfogyasztas-kalkulator","offers":{"@type":"Offer","price":"0","priceCurrency":"HUF"}},{"@type":"Article","headline":"Átlagfogyasztás kalkulátor","description":"Mennyit fogyaszt valójában az autód? Átlagfogyasztás teletankolásból, költség km-enként, és összevetés a NAV-normával. Ingyen, belépés nélkül.","inLanguage":"hu","image":"https://trippo.hu/images/og.jpg","datePublished":"2026-12-07","dateModified":"2026-12-07","author":{"@type":"Organization","name":"Trippo","url":"https://trippo.hu"},"publisher":{"@type":"Organization","name":"Trippo","url":"https://trippo.hu"},"mainEntityOfPage":"https://trippo.hu/atlagfogyasztas-kalkulator"},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Hogyan számolom ki az átlagfogyasztást?","acceptedAnswer":{"@type":"Answer","text":"Tankold tele az autót, nullázd a napi km-számlálót, és a következő teletankolásnál oszd el a tankolt litert a megtett km-rel, majd szorozd 100-zal. 42 liter 600 km-en: 42 ÷ 600 × 100 = 7 liter/100 km."}},{"@type":"Question","name":"Mennyibe kerül egy km?","acceptedAnswer":{"@type":"Answer","text":"A fogyasztás szorozva a literárral, osztva 100-zal. 7 liter/100 km és 620 Ft/l mellett 7 × 620 ÷ 100 = 43,4 Ft/km, csak az üzemanyag."}},{"@type":"Question","name":"Mi a különbség az átlagfogyasztás és a NAV-norma között?","acceptedAnswer":{"@type":"Answer","text":"Az átlagfogyasztás az autód valós fogyasztása. A norma a 60/1992. Korm. rendelet szerinti, igazolás nélkül elszámolható mennyiség, ami csak a hengerűrtartalomtól és az üzemanyagtól függ. Km-térítésnél a norma számít, nem a valós fogyasztás."}},{"@type":"Question","name":"Miért más, mint amit a fedélzeti számítógép mutat?","acceptedAnswer":{"@type":"Answer","text":"A fedélzeti számítógép becsül, és sokszor néhány tizeddel kevesebbet mutat. A teletankolásos módszer a valóban elfogyott üzemanyagot méri."}}]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Trippo","item":"https://trippo.hu/"},{"@type":"ListItem","position":2,"name":"Átlagfogyasztás kalkulátor","item":"https://trippo.hu/atlagfogyasztas-kalkulator"}]}]}</script>
+</head>
+<body>
+<header class="bar">
+  <div class="bar-in">
+    <a class="brand" href="/"><span class="logo"></span><span>Trippo</span></a>
+    <nav class="bar-nav" aria-label="Fő menü"><a href="/#hogyan">Hogyan működik</a><a href="/#arak">Árak</a><a href="kalkulator">Kalkulátor</a><a href="utmutatok">Útmutatók</a><a href="konyvelo">Könyvelőknek</a></nav>
+    <div class="bar-actions">
+      <a class="bar-login" href="fiokom">Belépés</a>
+      <a class="bar-cta" href="https://apps.apple.com/hu/app/id6825511759">Letöltés</a>
+      <details class="menu">
+        <summary aria-label="Menü"><span class="burger" aria-hidden="true"></span></summary>
+        <div class="sheet">
+          <nav aria-label="Menü"><a href="/#hogyan">Hogyan működik</a><a href="/#arak">Árak</a><a href="kalkulator">Kalkulátor</a><a href="utmutatok">Útmutatók</a><a href="konyvelo">Könyvelőknek</a><a href="tamogatas">Támogatás</a></nav>
+          <div class="sheet-actions"><a class="sheet-login" href="fiokom">Belépés</a><a class="sheet-cta" href="https://apps.apple.com/hu/app/id6825511759">Letöltés</a></div>
+        </div>
+      </details>
+    </div>
+  </div>
+</header>
+<main class="doc">
+<h1>Átlagfogyasztás kalkulátor</h1>
+<p class="lead-doc">Mennyit fogyaszt valójában az autód 100 km-en, mennyibe kerül egy kilométer, és mennyi ehhez képest a NAV szerinti norma. Ingyenes, belépés nélkül; amit beírsz, a böngésződben marad.</p>
+<p class="tax-note">Ez nem adótanácsadás: általános tájékoztató a NAV és a jogszabályok alapján. A saját esetedről kérdezd a könyvelődet.</p>
+<h2 id="fogyasztas">Átlagfogyasztás teletankolásból</h2>
+<p>Tankold tele az autót, nullázd a napi km-számlálót, és a következő teletankolásnál írd be, hány litert tankoltál és hány km-t mentél közben.</p>
+<form class="calc-form" id="fc-form">
+  <label>Tankolt mennyiség (liter)<input id="fc-l" inputmode="decimal" value="42"></label>
+  <label>Megtett km<input id="fc-km" inputmode="decimal" value="600"></label>
+  <label>Literár (Ft)<input id="fc-price" inputmode="decimal" value="620"></label>
+</form>
+<div class="calc-result" aria-live="polite">
+  <div><span>Átlagfogyasztás</span><b id="fc-avg"></b></div>
+  <div><span>Üzemanyag km-enként</span><b id="fc-perkm"></b></div>
+  <div class="sum"><span>Ennyi út üzemanyaga</span><b id="fc-cost"></b></div>
+</div>
+<h2 id="norma">Mennyi ehhez képest a NAV-norma?</h2>
+<p>Km-térítésnél nem a valós fogyasztás számít, hanem a 60/1992. Korm. rendelet normája. Add meg az autót, és látod, mennyivel tér el.</p>
+<form class="calc-form" id="fn-form">
+  <label>Üzemanyag<select id="fn-fuel"><option value="petrol">Benzin</option><option value="diesel">Dízel</option><option value="lpg">LPG</option></select></label>
+  <label>Hengerűrtartalom (cm³)<input id="fn-ccm" inputmode="numeric" value="1598"></label>
+</form>
+<div class="calc-result" aria-live="polite">
+  <div><span>NAV-norma</span><b id="fn-norm"></b></div>
+  <div><span>A te átlagod</span><b id="fn-avg"></b></div>
+  <div class="sum"><span id="fn-label">Különbség</span><b id="fn-diff"></b></div>
+</div>
+<p>A norma: benzinnél 7,6–13,3, dízelnél 5,7–9,5 liter/100 km a hengerűrtartalom szerint, LPG-nél a benzines norma 1,2-szerese. Részletesen: <a href="fogyasztasi-norma">fogyasztási norma táblázat</a>. Ha az autód kevesebbet fogyaszt a normánál, a NAV-áras km-térítés fedezi a tankolást.</p>
+<aside class="app-peek" aria-label="A Trippo app"><p>Ha a Trippót használod, az üzleti utakra a normával és a havi NAV-árral magától kiszámolja a térítést, és a tankolási blokkokat is eltárolhatod benne.</p><a class="btn" href="https://apps.apple.com/hu/app/id6825511759">Letöltés az App Store-ból</a></aside>
+<h2>Gyakran ismételt kérdések</h2>
+<h3>Hogyan számolom ki az átlagfogyasztást?</h3>
+<p>Tankold tele az autót, nullázd a napi km-számlálót, és a következő teletankolásnál oszd el a tankolt litert a megtett km-rel, majd szorozd 100-zal. 42 liter 600 km-en: 42 ÷ 600 × 100 = 7 liter/100 km.</p>
+<h3>Mennyibe kerül egy km?</h3>
+<p>A fogyasztás szorozva a literárral, osztva 100-zal. 7 liter/100 km és 620 Ft/l mellett 7 × 620 ÷ 100 = 43,4 Ft/km, csak az üzemanyag.</p>
+<h3>Mi a különbség az átlagfogyasztás és a NAV-norma között?</h3>
+<p>Az átlagfogyasztás az autód valós fogyasztása. A norma a 60/1992. Korm. rendelet szerinti, igazolás nélkül elszámolható mennyiség, ami csak a hengerűrtartalomtól és az üzemanyagtól függ. Km-térítésnél a norma számít, nem a valós fogyasztás.</p>
+<h3>Miért más, mint amit a fedélzeti számítógép mutat?</h3>
+<p>A fedélzeti számítógép becsül, és sokszor néhány tizeddel kevesebbet mutat. A teletankolásos módszer a valóban elfogyott üzemanyagot méri.</p>
+
+<p>Források: 60/1992. (IV. 1.) Korm. rendelet (fogyasztási normák) és a <a href="https://nav.gov.hu/pfile/file?path=%2Fugyfeliranytu%2Fnezzen-utana%2Finf_fuz%2Frejtett%2FInformacios-fuzetek---Aktualis%2F08_A-gepjarmuvek-uzemeltetesevel-kapcsolatos-koltsegek-elszamolasa">NAV füzet a gépjárművek költségeiről</a> (2026. január 30.).</p>
+<h2>Kapcsolódó útmutatók</h2>
+<div class="guides related">
+<a href="fogyasztasi-norma"><b>Fogyasztási norma táblázat</b><span>Benzin, dízel, LPG, hibrid.</span></a>
+<a href="utikoltseg-kalkulator"><b>Útiköltség kalkulátor</b><span>Az út ára és az adómentes km-pénz.</span></a>
+<a href="nav-uzemanyagar"><b>NAV üzemanyagárak</b><span>Havi táblázat.</span></a>
+<a href="tankolas-szamla-alapjan"><b>Tankolás: számla vagy NAV-ár?</b><span>Melyik éri meg.</span></a>
+</div>
+<p class="more-guides"><a href="utmutatok">Az összes útmutató témák szerint</a></p>
+<div class="guide-cta">
+  <h2>Ne számolj kézzel</h2>
+  <p>A Trippo magától rögzíti az utaidat, és hónap végén a NAV-árral kiszámolja a térítést, a kiküldetési rendelvénnyel együtt.</p>
+  <a class="btn" href="https://apps.apple.com/hu/app/id6825511759">Letöltés az App Store-ból</a>
+</div>
+<p class="muted">Ez az oldal általános tájékoztató, nem adótanácsadás. A saját esetedről kérdezd a könyvelődet. Utolsó frissítés: 2026. december.</p>
+<nav class="links"><a href="fogyasztasi-norma">Fogyasztási norma</a><a href="utikoltseg-kalkulator">Útiköltség kalkulátor</a><a href="/">Kezdőlap</a><a href="impresszum">Impresszum</a></nav>
+</main>
+<script src="atlagfogyasztas.js"></script>
+</body>
+</html>

@@ -140,6 +140,7 @@
     show('biz-fuelcost', huf(fuelCost), ok);
     show('biz-flat', huf(flat), ok);
     show('biz-total', huf(fuelCost + flat), ok);
+    if ($('peek-amount') && ok) $('peek-amount').textContent = huf(fuelCost + flat);
   }
 
   // 3. Commuting.
