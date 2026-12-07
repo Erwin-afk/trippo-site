@@ -5,11 +5,12 @@ window.navPrices.then((months) => {
   const $ = (id) => document.getElementById(id);
   const grouped = (n) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
   const latest = months[0];
+  const year = latest.month.slice(0, 4);
   const cell = (m, fuel) => (m[fuel + 'Protected'] != null ? `${m[fuel]}<br><small>védett: ${m[fuel + 'Protected']}</small>` : String(m[fuel]));
   const label = (m) => {
     const name = window.navMonth(m.month, 'name');
     const cap = name[0].toUpperCase() + name.slice(1);
-    return m.month.startsWith('2026') ? cap : `${m.month.slice(0, 4)}. ${name}`;
+    return m.month.startsWith(year) ? cap : `${m.month.slice(0, 4)}. ${name}`;
   };
   $('price-rows').innerHTML = months.map((m) => `<tr><td>${label(m)}</td><td>${cell(m, 'petrol')}</td><td>${cell(m, 'diesel')}</td><td>${m.lpg != null ? m.lpg : '–'}</td></tr>`).join('');
 
