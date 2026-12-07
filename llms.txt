@@ -18,6 +18,8 @@ Key facts:
 - [Trippo home](https://trippo.hu/): what the app does, prices, FAQ
 - [Mileage log app or program: how to choose](https://trippo.hu/utnyilvantarto-app): what a Hungarian mileage log app must know
 - [Automatic mileage log](https://trippo.hu/automatikus-utnyilvantartas): how automatic recording works
+- [Comparing mileage log apps](https://trippo.hu/utnyilvantarto-app-osszehasonlitas): 10 criteria to check before choosing, with Trippo's own answers
+- [Mileage log app and battery](https://trippo.hu/utnyilvantarto-app-akkumulator): why GPS recording uses battery and how to check it on iPhone
 - [Mileage reimbursement calculator](https://trippo.hu/kalkulator): fuel by norm and NAV price plus 15 Ft/km
 - [NAV fuel prices](https://trippo.hu/nav-uzemanyagar): the monthly NAV fuel price, updated every month
 - [Travel order online](https://trippo.hu/kikuldetesi-rendelveny-online): fill in a kiküldetési rendelvény in the browser

@@ -9,7 +9,10 @@
  * Reads only the browser's own user agent; nothing is stored.
  */
 (() => {
-  if (!/Android/i.test(navigator.userAgent)) return;
+  // Search engines' phone crawlers say "Android" too (Googlebot smartphone does): they get the page an
+  // iPhone visitor gets, with the App Store links, or the search results would show the sign-up text.
+  const ua = navigator.userAgent;
+  if (!/Android/i.test(ua) || /bot|Googlebot|Google-InspectionTool|bingbot|AdsBot|Mediapartners|crawler|spider|Lighthouse/i.test(ua)) return;
   document.documentElement.dataset.android = '1';
   const run = () => {
     document.querySelectorAll('a[href*="apps.apple.com"]').forEach((a) => {
