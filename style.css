@@ -266,7 +266,7 @@ main.doc { animation: fade .35s ease both; }
 .saver-result b.small { font-size: 28px; }
 .saver-result p { font-size: 13px; line-height: 1.45; margin: 4px 0 0; opacity: .9; color: inherit; }
 .saver-result a { color: inherit; }
-.compare-wrap { max-width: 860px; margin: 24px auto 16px; background: var(--card); border: 1px solid var(--line); border-radius: 24px; overflow: hidden; }
+.compare-wrap { max-width: 860px; margin: 24px auto 16px; background: var(--card); border: 1px solid var(--line); border-radius: 24px; overflow: hidden; overflow-x: auto; }
 /* A table too wide for a phone scrolls sideways, with its row labels kept in view. */
 .compare-wrap.wide { overflow-x: auto; }
 .swipe-hint { display: none; margin-top: 0; }

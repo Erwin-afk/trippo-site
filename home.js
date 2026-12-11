@@ -78,7 +78,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const car = document.getElementById('saver-car');
   if (!km || !car) return;
   // Printed fallback until the live prices arrive.
-  const PRICE = { p: 639, d: 712 };
+  const PRICE = { p: 644, d: 723 };
   const RATE = 15;
   const money = (n) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0');
   const result = document.querySelector('.saver-result');
