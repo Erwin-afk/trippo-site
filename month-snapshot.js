@@ -136,8 +136,20 @@ export function buildSnapshot(input) {
     const personalKm = sumKm('personal');
     const commuteKm = sumKm('commute');
     const all = businessKm + personalKm + commuteKm;
+    // Odometer at each trip's start and end (Szja tv. 3. sz. melléklet IV. 6.): chained from the month-start reading
+    // through every driven trip in time order.
+    const odo = new Map();
+    if (odometer.start !== null) {
+        let at = odometer.start;
+        for (const t of [...trips].filter((x) => x.category === 'business' || x.category === 'personal' || x.category === 'commute').sort((a, b) => Date.parse(a.started_at) - Date.parse(b.started_at))) {
+            const km = reportedKm(t.distance_m);
+            odo.set(t.id, { start: at, end: at + km });
+            at += km;
+        }
+    }
     const lines = business.map((t) => {
         const km = reportedKm(t.distance_m);
+        const reading = odo.get(t.id);
         return {
             date: dayHeader(t.started_at),
             time: `${local(t.started_at).time}–${local(t.ended_at).time}`,
@@ -147,6 +159,7 @@ export function buildSnapshot(input) {
             partner: t.partner_name?.trim() ?? '',
             ...(t.details?.driver?.trim() ? { driver: t.details.driver.trim() } : {}),
             km,
+            ...(reading ? { odoStart: reading.start, odoEnd: reading.end } : {}),
             fuelHuf: fuelCost(km, dl, filler),
             amortizationHuf: km * perKm,
         };
@@ -178,6 +191,7 @@ export function buildSnapshot(input) {
         business_share_pct: all ? Math.round((businessKm / all) * 1000) / 10 : 0,
         trip_ids: business.map((t) => t.client_id ?? t.id),
         usage: vehicle.usage ?? 'own',
+        tax_mode: input.taxMode === 'itemized' || input.taxMode === 'flat' ? input.taxMode : 'order',
         people,
         odometer,
         lines,

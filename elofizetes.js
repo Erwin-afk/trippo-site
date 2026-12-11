@@ -79,7 +79,7 @@ function checkoutView(billing = {}) {
     <form id="sub-form" class="calc-form sub-form" novalidate>
       <fieldset class="sub-plans">
         <legend>Csomag</legend>
-        <label class="sub-plan"><input type="radio" name="plan" value="yearly" checked><span><b>Éves</b> 19 900 Ft / év<small>2 hónap ingyen</small></span></label>
+        <label class="sub-plan"><input type="radio" name="plan" value="yearly" checked><span><b>Éves</b> 19 900 Ft / év<small>2 havi díjat spórolsz</small></span></label>
         <label class="sub-plan"><input type="radio" name="plan" value="monthly"><span><b>Havi</b> 1 990 Ft / hó</span></label>
       </fieldset>
       <label class="wide">Név a számlán<input id="b-name" autocomplete="name" value="${esc(b.name)}" placeholder="pl. Kovács Anna vagy Minta Kft."></label>

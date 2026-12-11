@@ -16,12 +16,18 @@ export const XLSX_MIME = 'application/vnd.openxmlformats-officedocument.spreadsh
 export const payableOf = (s) => (s?.total_huf ?? 0) + (s?.per_diem?.totalHuf ?? 0) + (s?.expenses_huf ?? 0);
 
 /** Company cars and vans: the month proves a business share, nothing is paid per km. */
-export const isShareLog = (s) => s?.usage === 'company' || s?.usage === 'van';
+/** Company cars and vans, and átalányadó/KATA (`tax_mode: 'flat'`): a business share instead of money. */
+export const isShareLog = (s) => s?.usage === 'company' || s?.usage === 'van' || s?.tax_mode === 'flat';
 
 /** A car that isn't the driver's own: fuel by the norm only, no 15 Ft/km and no kiküldetési rendelvény. */
 const isBorrowed = (s) => s?.usage === 'borrowed';
 
 const USAGE = { own: 'Saját gépkocsi', borrowed: 'Nem saját gépkocsi', company: 'Céges gépkocsi', van: 'Kisteherautó' };
+
+/** Átalányadó/KATA: the sums exist in the snapshot (the server checks them), but no forint is booked for the car. */
+const moneyHidden = (s) => s?.tax_mode === 'flat';
+const MODE = { itemized: 'egyéni vállalkozó, tételes', flat: 'átalányadó/KATA' };
+const usageText = (s) => [USAGE[s?.usage ?? 'own'] ?? '', MODE[s?.tax_mode]].filter(Boolean).join(', ');
 const pct = (n) => `${comma(n ?? 0)} %`;
 
 /* ---------- Styles ---------- */
@@ -258,16 +264,25 @@ function logCells(line, month) {
  */
 function logLayout(lines, share) {
   const driver = lines.some((l) => l.driver);
-  const at = (arr, item) => (driver ? [...arr.slice(0, 7), item, ...arr.slice(7)] : arr);
-  const cols = (share ? 8 : 11) + (driver ? 1 : 0);
-  const offset = driver ? 1 : 0;
+  // Per-trip odometer readings (Szja tv. 3. sz. melléklet IV. 6.), when the report has them.
+  const odo = lines.some((l) => l.odoStart !== undefined && l.odoStart !== null);
+  const head = [...(driver ? ['Gépkocsivezető'] : []), ...(odo ? ['Km-óra indulás', 'Km-óra érkezés'] : [])];
+  const widths = [...(driver ? [22] : []), ...(odo ? [12, 12] : [])];
+  const extra = (l) => [
+    ...(driver ? [[l.driver ?? '', 'cell']] : []),
+    ...(odo ? [l.odoStart ?? null, l.odoEnd ?? null].map((v) => (v === null ? ['', 'cell'] : [v, 'cellInt'])) : []),
+  ];
+  const at = (arr, items) => [...arr.slice(0, 7), ...items, ...arr.slice(7)];
+  const n = head.length;
+  const cols = (share ? 8 : 11) + n;
   return {
     driver,
+    extra: n,
     cols,
-    head: at([...LOG_HEAD, ...LOG_MONEY], 'Gépkocsivezető').slice(0, cols),
-    numeric: [7, 8, 9, 10].map((i) => i + offset),
-    widths: at(LOG_WIDTHS, 22).slice(0, cols),
-    cells: (l, month) => at(logCells(l, month), [l.driver ?? '', 'cell']).slice(0, cols),
+    head: at([...LOG_HEAD, ...LOG_MONEY], head).slice(0, cols),
+    numeric: [...(odo ? [7 + (driver ? 1 : 0), 8 + (driver ? 1 : 0)] : []), ...[7, 8, 9, 10].map((i) => i + n)],
+    widths: at(LOG_WIDTHS, widths).slice(0, cols),
+    cells: (l, month) => at(logCells(l, month), extra(l)).slice(0, cols),
     last: String.fromCharCode(64 + cols),
   };
 }
@@ -293,6 +308,8 @@ function shareSheet(c) {
     km('Km-óra a hónap elején', o.start),
     o.end !== null ? km('Km-óra a hónap végén', o.end) : text('Km-óra a hónap végén', c.draft ? 'lezáráskor kell megadni' : 'nem adták meg (a hónap újranyitásával pótolható)'),
     km('Km-óra az év első napján', o.yearStart),
+    o.yearEnd !== null ? km('Km-óra az év utolsó napján', o.yearEnd) : text('Km-óra az év utolsó napján', 'év végén kerül rögzítésre'),
+    ...(s.norm_l_per_100km ? [text('Fogyasztási norma', `${comma(s.norm_l_per_100km)} l/100 km`)] : []),
     { cells: [] },
     section('Adatok'),
     text('Gépkocsivezető', s.people?.driverName),
@@ -302,14 +319,18 @@ function shareSheet(c) {
     text('Lezárva', c.draft ? 'Nincs lezárva: piszkozat, nem hivatalos' : closedText(c.closed_at)),
     { cells: [['Ellenőrző kód (SHA-256)', 'label'], [c.snapshot_hash ?? '–', 'hash']], height: 42 },
     { cells: [] },
-    { cells: [['Az arány az üzleti km és az összes megtett km hányadosa; a munkába járás nem üzleti út.', 'note']], height: 30 },
+    { cells: [[`Az arány az üzleti km és az összes megtett km hányadosa; a munkába járás nem üzleti út.${s.tax_mode === 'flat' && s.usage !== 'company' && s.usage !== 'van' ? ' Átalányadónál és katánál az autó költsége külön nem számolható el: a napló az üzleti km-eket és az üzleti arányt igazolja.' : ''}`, 'note']], height: 44 },
   ];
   return { name: 'Összesítő', widths: [46, 42], rows, merges: [`A${rows.length}:B${rows.length}`], portrait: true };
 }
 
 /** Why the two amounts are added: both together are the tax-free maximum for the driver's own car. */
 const OWN_CAR_NOTE =
-  'Adómentes költségtérítés saját autóra: a norma szerinti üzemanyag a havi NAV-áron, plusz 15 Ft/km általános normaköltség; a kettő összege (SZJA tv., 60/1992. (IV. 1.) Korm. rendelet). A munkába járás és a magán km nincs benne.';
+  'Adómentes költségtérítés saját autóra kiküldetési rendelvénnyel: a norma szerinti üzemanyag a havi NAV-áron, plusz 15 Ft/km általános normaköltség; a kettő összege (Szja tv. 3. sz. melléklet II. 6. pont, 60/1992. (IV. 1.) Korm. rendelet 4. §). A munkába járás és a magán km nincs benne.';
+
+/** Sole trader, tételes (Szja tv. 11. sz. melléklet III.): a cost of the business, with cégautóadó. */
+const ITEMIZED_NOTE =
+  'Egyéni vállalkozó, tételes költségelszámolás: a norma szerinti üzemanyag a havi NAV-áron, plusz 15 Ft/km általános személygépkocsi-normaköltség (Szja tv. 11. sz. melléklet III. 1. a) és 6. pont). A vállalkozás költsége, nem adómentes térítés. A saját személygépkocsi költségének elszámolása miatt a következő hónaptól cégautóadót kell fizetni (Gjt. 17/A–17/C. §), a mentes gépkocsit kivéve.';
 
 function summarySheet(c) {
   if (isShareLog(c.snapshot)) return shareSheet(c);
@@ -317,6 +338,8 @@ function summarySheet(c) {
   const o = odometerOf(c);
   const pay = payableOf(s);
   const borrowed = isBorrowed(s);
+  // Sole trader, tételes: the same sums as a cost of the business, no kiküldő and no kiküldött.
+  const itemized = !borrowed && s.tax_mode === 'itemized';
   const section = (title) => ({ cells: [[title, 'section'], ['', 'section']], height: 24 });
   const text = (label, value) => ({ cells: [[label, 'label'], [value ?? '–', 'value']] });
   const km = (label, value) => (value === null || value === undefined ? text(label, '–') : { cells: [[label, 'label'], [value, 'valueKm']] });
@@ -325,14 +348,14 @@ function summarySheet(c) {
     { cells: [[`Elszámolás · ${monthLabel(c.month)}${draftMark(c)}`, 'title']], height: 32 },
     { cells: [[[borrowed && USAGE.borrowed, s.people?.driverName, c.vehicles?.plate].filter(Boolean).join(' · '), 'sub']] },
     { cells: [] },
-    { cells: [['Kifizetendő összesen', 'payText'], [pay, 'payFt']], height: 34 },
+    { cells: [[itemized ? 'Elszámolható költség összesen' : 'Kifizetendő összesen', 'payText'], [pay, 'payFt']], height: 34 },
     { cells: [] },
     section('Számítás'),
     text('Fogyasztási norma', s.norm_l_per_100km != null ? `${comma(s.norm_l_per_100km)} l/100 km` : null),
     text('NAV üzemanyagár', s.price_label),
     ft(`Üzemanyagköltség (${s.business_km ?? 0} km)`, s.fuel_cost_huf),
     ...(borrowed ? [] : [ft(`Normaköltség (${s.business_km ?? 0} km × ${s.general_norm_huf_per_km ?? 15} Ft)`, s.amortization_huf)]),
-    ft('Költségtérítés', s.total_huf),
+    ft(itemized ? 'Elszámolható autóköltség' : 'Költségtérítés', s.total_huf),
     ...(s.per_diem ? [ft(`Napidíj, adóköteles (${s.per_diem.days?.length ?? 0} nap × ${s.per_diem.hufPerDay ?? 0} Ft)`, s.per_diem.totalHuf)] : []),
     ...(s.expenses?.length ? [ft(`Számla alapján (${s.expenses.length} tétel)`, s.expenses_huf)] : []),
     { cells: [] },
@@ -346,8 +369,8 @@ function summarySheet(c) {
     o.yearEnd !== null ? km('Km-óra az év utolsó napján', o.yearEnd) : text('Km-óra az év utolsó napján', 'év végén kerül rögzítésre'),
     { cells: [] },
     section('Adatok'),
-    ...(borrowed
-      ? [text('Gépkocsivezető', s.people?.driverName), text('Munkáltató', s.people?.employerName)]
+    ...(borrowed || itemized
+      ? [text('Gépkocsivezető', s.people?.driverName), text(itemized ? 'Vállalkozás' : 'Munkáltató', s.people?.employerName)]
       : [
           text('Kiküldött (gépkocsivezető)', s.people?.driverName),
           // Required on the kiküldetési rendelvény; Trippo never stores it, so it's filled in by hand.
@@ -359,7 +382,7 @@ function summarySheet(c) {
     text('Lezárva', c.draft ? 'Nincs lezárva: piszkozat, nem hivatalos' : closedText(c.closed_at)),
     { cells: [['Ellenőrző kód (SHA-256)', 'label'], [c.snapshot_hash ?? '–', 'hash']], height: 42 },
     { cells: [] },
-    { cells: [[borrowed ? 'Nem saját gépkocsi, útnyilvántartás alapján: a norma szerinti üzemanyagköltség számolható el, az általános normaköltség (15 Ft/km) és a kiküldetési rendelvény nem (NAV 8. füzet 3.2.).' : OWN_CAR_NOTE, 'note']], height: 44 },
+    { cells: [[borrowed ? 'Nem saját gépkocsi, útnyilvántartás alapján: a norma szerinti üzemanyagköltség számolható el, az általános normaköltség (15 Ft/km) és a kiküldetési rendelvény nem (NAV 8. füzet 3.2.). A térítés adóköteles bevétel, amellyel szemben ez a költség levonható; a gépkocsi tulajdonosát cégautóadó terheli (Gjt. 17/C. §).' : itemized ? ITEMIZED_NOTE : OWN_CAR_NOTE, 'note']], height: 56 },
   ];
   return { name: 'Összesítő', widths: [46, 42], rows, merges: [`A${rows.length}:B${rows.length}`], portrait: true };
 }
@@ -377,7 +400,7 @@ function logSheet(c) {
     { cells: [[facts, 'sub']] },
     headRow(layout.head, layout.numeric),
     ...(lines.length ? lines.map((l) => ({ cells: layout.cells(l, c.month) })) : [{ cells: [['Ebben a hónapban nem volt üzleti út.', 'cell']] }]),
-    { fill: 'totalText', height: 24, cells: [['Üzleti km összesen', 'totalText'], ...Array(layout.driver ? 7 : 6).fill(['', 'totalText']), [s.business_km ?? 0, 'totalInt'], ...(share ? [] : [[s.fuel_cost_huf ?? 0, 'totalInt'], [s.amortization_huf ?? 0, 'totalInt'], [s.total_huf ?? 0, 'totalInt']])] },
+    { fill: 'totalText', height: 24, cells: [['Üzleti km összesen', 'totalText'], ...Array(6 + layout.extra).fill(['', 'totalText']), [s.business_km ?? 0, 'totalInt'], ...(share ? [] : [[s.fuel_cost_huf ?? 0, 'totalInt'], [s.amortization_huf ?? 0, 'totalInt'], [s.total_huf ?? 0, 'totalInt']])] },
   ];
   const lineFuel = lines.reduce((sum, l) => sum + (l.fuelHuf ?? 0), 0);
   const merges = [];
@@ -445,14 +468,16 @@ export function yearWorkbook(closes, year) {
   const plates = [...new Set(list.map((c) => c.vehicles?.plate).filter(Boolean))].join(', ');
   const who = [driver, plates].filter(Boolean).join(' · ');
   const anyShare = list.some((c) => isShareLog(c.snapshot));
-  const labels = ['Hónap', 'Rendszám', 'Üzleti km', 'Magán km', 'Munkába járás km', 'NAV-ár (Ft/l)', 'Üzemanyag (Ft)', 'Normaköltség (Ft)', 'Költségtérítés (Ft)', 'Napidíj (Ft)', 'Számlák (Ft)', 'Kifizetendő (Ft)', ...(anyShare ? ['Üzleti arány'] : []), ...(showOpen ? ['Lezárva'] : [])];
-  const sum = (pick) => list.reduce((s, c) => s + (pick(c.snapshot ?? {}) ?? 0), 0);
+  const anyItemized = list.some((c) => c.snapshot?.tax_mode === 'itemized');
+  const labels = ['Hónap', 'Rendszám', 'Üzleti km', 'Magán km', 'Munkába járás km', 'NAV-ár (Ft/l)', 'Üzemanyag (Ft)', 'Normaköltség (Ft)', anyItemized ? 'Térítés / elszámolható költség (Ft)' : 'Költségtérítés (Ft)', 'Napidíj (Ft)', 'Számlák (Ft)', anyItemized ? 'Kifizetendő / elszámolható (Ft)' : 'Kifizetendő (Ft)', ...(anyShare ? ['Üzleti arány'] : []), ...(showOpen ? ['Lezárva'] : [])];
+  // Km always add up; forints only for months where money is booked.
+  const sum = (pick, i) => list.reduce((s, c) => s + (i >= 3 && moneyHidden(c.snapshot) ? 0 : (pick(c.snapshot ?? {}) ?? 0)), 0);
   const money = [(s) => s.business_km, (s) => s.personal_km, (s) => s.commute_km, null, (s) => s.fuel_cost_huf, (s) => s.amortization_huf, (s) => s.total_huf, (s) => s.per_diem?.totalHuf, (s) => s.expenses_huf, payableOf];
   const body = list.map((c) => {
     const s = c.snapshot;
     const cells = [[monthLabel(c.month), 'cell'], [c.vehicles?.plate ?? '', 'cell']];
     if (!s) return { cells: [...cells, ['nincs NAV-ár', 'cell'], ...Array(labels.length - 3).fill(['', 'cell'])] };
-    cells.push(...money.map((pick) => (pick ? [pick(s) ?? 0, 'cellInt'] : [s.fuel_price_huf_per_l ?? '', 'cellInt'])));
+    cells.push(...money.map((pick, i) => (i >= 3 && moneyHidden(s) ? ['–', 'cell'] : pick ? [pick(s) ?? 0, 'cellInt'] : [s.fuel_price_huf_per_l ?? '', 'cellInt'])));
     if (anyShare) cells.push([isShareLog(s) ? pct(s.business_share_pct) : '', 'cell']);
     if (showOpen) cells.push([c.closed === false ? 'nem' : 'igen', 'cell']);
     return { cells };
@@ -463,7 +488,7 @@ export function yearWorkbook(closes, year) {
     { cells: [] },
     headRow(labels, [2, 3, 4, 5, 6, 7, 8, 9, 10, 11]),
     ...body,
-    { fill: 'totalText', height: 24, cells: [['Összesen', 'totalText'], ['', 'totalText'], ...money.map((pick) => (pick ? [sum(pick), 'totalInt'] : ['', 'totalText']))] },
+    { fill: 'totalText', height: 24, cells: [['Összesen', 'totalText'], ['', 'totalText'], ...money.map((pick, i) => (pick ? [sum(pick, i), 'totalInt'] : ['', 'totalText']))] },
   ];
   const summary = { name: `${year} összesítő`, widths: [17, 11, 10, 10, 11, 10, 13, 13, 13, 11, 11, 14, ...(anyShare ? [10] : []), ...(showOpen ? [9] : [])], rows, freeze: 4, repeat: 4 };
 
@@ -496,7 +521,7 @@ export function clientsWorkbook(clients, month) {
   const anyShare = clients.some((c) => c.closes.some((x) => isShareLog(x.snapshot)));
   const money = [(s) => s.business_km, (s) => s.total_huf, (s) => s.per_diem?.totalHuf, (s) => s.expenses_huf, payableOf];
   const totals = money.map(() => 0);
-  const labels = ['Ügyfél', 'Rendszám', 'Gépkocsi', 'Üzleti km', 'Költségtérítés (Ft)', 'Napidíj (Ft)', 'Számlák (Ft)', 'Kifizetendő (Ft)', ...(anyShare ? ['Üzleti arány'] : []), 'Lezárva', 'Ellenőrző kód (SHA-256)'];
+  const labels = ['Ügyfél', 'Rendszám', 'Gépkocsi, elszámolás', 'Üzleti km', 'Térítés / költség (Ft)', 'Napidíj (Ft)', 'Számlák (Ft)', 'Kifizetendő (Ft)', ...(anyShare ? ['Üzleti arány'] : []), 'Lezárva', 'Ellenőrző kód (SHA-256)'];
   const blank = (style) => [['', style]];
   const body = clients.flatMap((client) => {
     if (!client.closes.length) {
@@ -506,11 +531,12 @@ export function clientsWorkbook(clients, month) {
     return client.closes.map((c) => {
       const s = c.snapshot ?? {};
       const values = money.map((pick, i) => {
+        if (i > 0 && moneyHidden(s)) return ['–', 'cell'];
         const v = pick(s) ?? 0;
         totals[i] += v;
         return [v, 'cellInt'];
       });
-      return { cells: [[client.name, 'cell'], [c.vehicles?.plate ?? '', 'cell'], [USAGE[s.usage ?? 'own'] ?? '', 'cell'], ...values, ...(anyShare ? [[isShareLog(s) ? pct(s.business_share_pct) : '', 'cell']] : []), [closedText(c.closed_at), 'cell'], [c.snapshot_hash ?? '', 'hash']] };
+      return { cells: [[client.name, 'cell'], [c.vehicles?.plate ?? '', 'cell'], [usageText(s), 'cell'], ...values, ...(anyShare ? [[isShareLog(s) ? pct(s.business_share_pct) : '', 'cell']] : []), [closedText(c.closed_at), 'cell'], [c.snapshot_hash ?? '', 'hash']] };
     });
   });
   const closed = clients.filter((c) => c.closes.length).length;
