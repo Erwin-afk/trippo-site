@@ -412,6 +412,8 @@ const demo = (() => {
 const state = {
   api: real, demo: false, vehicles: [], vehicle: null, month: ym(new Date()), trips: [], closes: [], latest: null,
   history: [], rates: null, filter: 'all', selected: new Set(), error: null,
+  /** Pro, as the server says (RevenueCat): the open month's Excel is part of it. null until asked; asking failed = not Pro. */
+  pro: null,
   /** Trips this browser edited that the phone has since overwritten with its own change. */
   overwritten: new Set(),
 };
@@ -451,6 +453,7 @@ async function load() {
     [state.trips, state.closes] = await Promise.all([state.api.trips(state.vehicle, state.vehicles, state.month), state.api.closes(state.vehicle)]);
     state.latest = state.trips.length ? null : await state.api.latest(state.vehicle, state.vehicles);
     if (!state.demo) state.overwritten = webEdits.overwritten(state.trips);
+    if (!state.demo && state.pro === null) state.pro = await isPro();
     // Nice to have: without them the page still works.
     [state.history, state.rates] = await Promise.all([
       state.history.length ? state.history : state.api.history().catch(() => []),
@@ -539,7 +542,7 @@ function estimateBlock() {
     <div class="estimate-head"><b>${isShareLog(s) ? 'Üzleti arány eddig' : 'Becsült elszámolás'}</b><span class="pill${closable(state.month) ? ' ok' : ''}">${esc(statusLabel())}</span></div>
     <table class="calc"><tbody>${rows.map(([label, value]) => `<tr><td>${label}</td><td class="num">${value}</td></tr>`).join('')}</tbody></table>
     <p class="muted small">Becslés a mostani utakból${waiting ? `, a döntésre váró ${waiting} út nélkül` : ''}. A napidíj és a végleges összeg a lezáráskor dől el az appban.</p>
-    <div class="actions"><button id="draft-xlsx">Piszkozat Excelben</button></div>
+    ${state.demo || state.pro ? '<div class="actions"><button id="draft-xlsx">Piszkozat Excelben</button></div>' : '<div class="actions"><button id="draft-xlsx" class="locked" aria-describedby="draft-pro">Piszkozat Excelben · Pro</button></div><p class="muted small" id="draft-pro">A havi Excel és PDF a Trippo Pro része. Az appban kapcsolhatod be: Beállítások › Trippo Pro. Ha még nem próbáltad, az első 14 nap ingyenes.</p>'}
   </div>`;
 }
 
@@ -899,7 +902,18 @@ function renderTrips() {
   updateBulk();
 }
 
+/** Asks the server (close-month) whether this account has Pro; no answer counts as no Pro, so nothing paid is given away. */
+async function isPro() {
+  try {
+    const { data, error } = await sb.functions.invoke('close-month', { body: { action: 'pro' } });
+    return !error && data?.pro === true;
+  } catch {
+    return false;
+  }
+}
+
 function draftExcel() {
+  if (!state.demo && !state.pro) return toast('A havi Excel a Trippo Pro része: az appban kapcsolhatod be, Beállítások › Trippo Pro.');
   const s = estimate();
   if (!s) return;
   download(`${fileBase()}-${state.month}-piszkozat`, monthWorkbook({ draft: true, month: `${state.month}-01`, closed_at: null, start_odometer: null, end_odometer: null, snapshot: s, snapshot_hash: null, vehicles: { plate: state.vehicle.plate, make_model: state.vehicle.make_model } }));

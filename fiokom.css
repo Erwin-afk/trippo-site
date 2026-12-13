@@ -285,3 +285,5 @@ button.cal-cell:focus-visible { outline: 2px solid var(--accent); outline-offset
 /* On a narrow phone the addresses need the room more than the sketch does. */
 @media (max-width: 479px) { .trip .sketch { display: none; } }
 @media print { .cal, .pf-more { display: none !important; } .priv-fold { display: block; } }
+/* The open month's Excel without Pro: visible, but clearly part of Pro. */
+#draft-xlsx.locked { opacity: .75; }
