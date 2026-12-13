@@ -15,6 +15,7 @@ document.addEventListener('DOMContentLoaded', () => {
     form.email.setAttribute('aria-describedby', 'signup-message');
     form.email.focus();
     say(text);
+    window.Micro?.shake(form.email);
   };
   form.email.addEventListener('input', () => form.email.removeAttribute('aria-invalid'));
   form.addEventListener('submit', async (e) => {
@@ -32,6 +33,8 @@ document.addEventListener('DOMContentLoaded', () => {
       const { status } = await res.json();
       if (status === 'check') {
         say('Küldtünk egy levelet. A benne lévő gombbal erősítsd meg a feliratkozást.');
+        window.Micro?.success(message);
+        window.Micro?.burst(button);
         form.email.value = '';
       } else if (status === 'invalid') wrong('Ez nem tűnik e-mail-címnek. Nézd meg, nincs-e benne elírás.');
       else say('Most nem sikerült. Próbáld újra később.');

@@ -23,6 +23,15 @@ const sb = window.supabase.createClient(BASE, ANON, { auth: { detectSessionInUrl
 const app = document.getElementById('app');
 const who = document.getElementById('who');
 
+/** Up to five clients' initials, overlapping; they spread on hover (style.css .avatars). */
+const avatars = (list) => {
+  const names = list.map((c) => (c.name || '').trim()).filter(Boolean);
+  if (!names.length) return '';
+  const init = (n) => n.split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
+  const shown = names.slice(0, 5).map((n) => `<span title="${esc(n)}">${esc(init(n))}</span>`).join('');
+  const more = names.length > 5 ? `<span>+${names.length - 5}</span>` : '';
+  return `<span class="avatars" tabindex="0" aria-label="${esc(names.slice(0, 5).join(', '))}${names.length > 5 ? ` és még ${names.length - 5}` : ''}">${shown}${more}</span>`;
+};
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 /** Line icons in SVG (no emoji or symbol characters). */
 const ICON_CHECK = '<svg class="ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
@@ -243,7 +252,7 @@ function dashboardView(clients, demo) {
     ${
       clients.length
         ? `<div class="card month-progress">
-            <div class="mp-head"><b>${esc(monthShort(wanted))} lezárása</b><span><b>${done}</b> / ${clients.length} ügyfél</span></div>
+            <div class="mp-head"><b>${esc(monthShort(wanted))} lezárása</b><span>${avatars(clients)} <b>${done}</b> / ${clients.length} ügyfél</span></div>
             <progress max="${clients.length}" value="${done}" aria-label="${done} / ${clients.length} ügyfél lezárta">${done} / ${clients.length}</progress>
             <p class="muted">${done === clients.length ? 'Mindenki lezárta, minden papír itt van.' : `${clients.length - done} ügyfél még nem zárta le: ők vannak a lista elején.`}</p>
           </div>
@@ -533,14 +542,24 @@ ${invite.office}`;
 }
 
 async function copyText(button, text) {
+  // The copy icon swaps to a check while "Kimásolva" shows (micro.js); plain text without it.
+  const fx = window.Micro?.copyButton(button) ?? button._fx;
+  if (fx) button._fx = fx;
   const label = button.textContent;
   try {
     await navigator.clipboard.writeText(text);
-    button.textContent = 'Kimásolva';
+    if (button._fx) button._fx.done('Kimásolva');
+    else {
+      button.textContent = 'Kimásolva';
+      setTimeout(() => (button.textContent = label), 2000);
+    }
   } catch {
-    button.textContent = 'Nem sikerült, jelöld ki kézzel';
+    if (button._fx) button._fx.done('Nem sikerült, jelöld ki kézzel', 3000);
+    else {
+      button.textContent = 'Nem sikerült, jelöld ki kézzel';
+      setTimeout(() => (button.textContent = label), 2000);
+    }
   }
-  setTimeout(() => (button.textContent = label), 2000);
 }
 
 const INVITE_ERRORS = {

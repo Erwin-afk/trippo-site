@@ -546,7 +546,14 @@ function estimateBlock() {
 /* ---------- Screens ---------- */
 
 function show(html) {
+  // Coming from the loading skeleton, the real content fades in over it.
+  const fromSkeleton = !!app.querySelector('.skeleton');
   app.innerHTML = html;
+  if (fromSkeleton && !app.querySelector('.skeleton')) {
+    app.classList.remove('loaded-in');
+    void app.offsetWidth;
+    app.classList.add('loaded-in');
+  }
 }
 
 function whoBar(email) {
@@ -910,14 +917,15 @@ function toast(text, bad = false, undo = null) {
     button.type = 'button';
     button.textContent = 'Visszavonás';
     button.addEventListener('click', () => {
-      el.hidden = true;
+      window.Micro ? window.Micro.hide(el) : (el.hidden = true);
       undo();
     });
     el.append(button);
   }
-  el.hidden = false;
+  // Slides up and fades in; slides back down when it goes (micro.js).
+  window.Micro ? window.Micro.show(el) : (el.hidden = false);
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => (el.hidden = true), undo ? 12000 : 6000);
+  toastTimer = setTimeout(() => (window.Micro ? window.Micro.hide(el) : (el.hidden = true)), undo ? 12000 : 6000);
 }
 
 function bindDashboard(close, yearCloses, year) {
@@ -1439,7 +1447,7 @@ async function route() {
     whoBar(data.session.user.email);
   } else whoBar();
   document.body.classList.remove('landing');
-  show('<p class="muted">Betöltés…</p>');
+  show(window.Micro?.skeleton(3) ?? '<p class="muted">Betöltés…</p>');
   await load();
   dashboard();
 }

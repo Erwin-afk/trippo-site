@@ -14,7 +14,7 @@ select { font: inherit; font-size: 15px; padding: 10px 12px; border: 1px solid v
 
 .stats.four { grid-template-columns: repeat(4, 1fr); }
 .stats.three { grid-template-columns: repeat(3, 1fr); }
-.stat.alert b { color: #d98a00; }
+.stat.alert b { color: var(--warn); }
 
 .closed { padding: 18px 20px; margin-bottom: 16px; }
 .closed-head { display: flex; gap: 10px; align-items: center; margin-bottom: 8px; }
@@ -51,7 +51,7 @@ select { font: inherit; font-size: 15px; padding: 10px 12px; border: 1px solid v
   background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; margin-bottom: 8px;
 }
 .trip.waiting { border-color: var(--cat-unreviewed); }
-.trip.missing { border-color: #d98a00; }
+.trip.missing { border-color: var(--warn); }
 .trip.picked { box-shadow: inset 0 0 0 2px var(--accent); }
 .c-pick { grid-area: pick; padding-top: 2px; }
 .c-main { grid-area: main; min-width: 0; }
@@ -72,7 +72,7 @@ input.pick { width: 20px; height: 20px; margin: 0; padding: 0; accent-color: var
 .c-km .small { display: block; }
 .saved { display: block; }
 .saved:empty { display: none; }
-.saved.error { color: #d93d42; }
+.saved.error { color: var(--danger); }
 .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
 .seg button { border: 0; border-radius: 0; padding: 8px 14px; font-size: 14px; background: none; }
 .seg button + button { border-left: 1px solid var(--line); }
@@ -80,8 +80,7 @@ input.pick { width: 20px; height: 20px; margin: 0; padding: 0; accent-color: var
 .seg button:hover:not([aria-pressed="true"]):not(:disabled) { background: var(--bg); }
 .seg button:disabled:not([aria-pressed="true"]) { opacity: .35; cursor: not-allowed; }
 .phone-only { margin: 6px 0 0; }
-.conflict { margin: 6px 0 0; color: #b86f00; font-weight: 600; }
-@media (prefers-color-scheme: dark) { .conflict { color: #f0a830; } }
+.conflict { margin: 6px 0 0; color: var(--warn-text); font-weight: 600; }
 .pill { background: var(--bg); border: 1px solid var(--line); color: var(--text); }
 .pill.ok { border-color: transparent; }
 .fields { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
@@ -104,7 +103,7 @@ input.pick { width: 20px; height: 20px; margin: 0; padding: 0; accent-color: var
   .trip { border: 0; border-bottom: 1px solid var(--line); border-radius: 0; margin: 0; padding: 10px 16px; }
   .day:last-child .trip:last-child { border-bottom: 0; }
   .trip.waiting { box-shadow: inset 3px 0 0 var(--cat-unreviewed); border-color: var(--line); }
-  .trip.missing { box-shadow: inset 3px 0 0 #d98a00; border-color: var(--line); }
+  .trip.missing { box-shadow: inset 3px 0 0 var(--warn); border-color: var(--line); }
   .trip.picked { box-shadow: none; background: color-mix(in srgb, var(--accent) 9%, var(--card)); }
   .c-pick { padding: 0; }
   .c-cat, .c-edit { margin: 0; }
@@ -118,7 +117,7 @@ input.pick { width: 20px; height: 20px; margin: 0; padding: 0; accent-color: var
 }
 
 /* Many at once: the bar sits at the bottom while trips are picked. */
-.bulk { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); background: color-mix(in srgb, var(--card) 92%, transparent); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-top: 1px solid var(--line); box-shadow: 0 -6px 24px rgba(0, 0, 0, .08); }
+.bulk { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); background: color-mix(in srgb, var(--card) 92%, transparent); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-top: 1px solid var(--line); box-shadow: 0 -6px 24px color-mix(in oklab, var(--shadow) 8%, transparent); }
 .bulk-in { max-width: 1080px; margin: 0 auto; display: flex; align-items: center; gap: 10px; }
 .bulk-close { flex: none; }
 .bulk-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-left: auto; }
@@ -126,15 +125,15 @@ input.pick { width: 20px; height: 20px; margin: 0; padding: 0; accent-color: var
 .bulk-actions .short { display: none; }
 body.has-bulk main { padding-bottom: 120px; }
 /* Centred with margins: #app's entrance animation owns `transform`. */
-.toast { position: fixed; left: 16px; right: 16px; margin: 0 auto; bottom: 24px; z-index: 40; width: max-content; max-width: min(560px, calc(100% - 32px)); box-sizing: border-box; background: var(--text); color: var(--bg); padding: 12px 16px; border-radius: 14px; font-size: 14px; box-shadow: 0 8px 30px rgba(0, 0, 0, .2); }
-.toast.error { background: #d93d42; color: #fff; }
+.toast { position: fixed; left: 16px; right: 16px; margin: 0 auto; bottom: 24px; z-index: 40; width: max-content; max-width: min(560px, calc(100% - 32px)); box-sizing: border-box; background: var(--text); color: var(--bg); padding: 12px 16px; border-radius: 14px; font-size: 14px; box-shadow: 0 8px 30px color-mix(in oklab, var(--shadow) 20%, transparent); }
+.toast.error { background: var(--danger); color: #fff; }
 .toast:has(button) { display: flex; align-items: center; gap: 12px; }
 .toast button { flex: none; min-height: 44px; padding: 8px 14px; border: 1px solid currentColor; border-radius: 10px; background: transparent; color: inherit; font-size: 14px; font-weight: 700; }
 body.has-bulk .toast { bottom: 96px; }
 
 /* Edit and add. */
 .sheet-dialog { width: min(520px, calc(100% - 24px)); max-height: calc(100dvh - 24px); padding: 0; border: 1px solid var(--line); border-radius: 20px; background: var(--card); color: var(--text); }
-.sheet-dialog::backdrop { background: rgba(10, 12, 16, .45); }
+.sheet-dialog::backdrop { background: color-mix(in oklab, var(--shadow) 45%, transparent); }
 .dialog-form { display: flex; flex-direction: column; max-height: calc(100dvh - 26px); }
 .dialog-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 16px 20px 8px; }
 .dialog-head h2 { margin: 0; font-size: 20px; }
@@ -195,8 +194,7 @@ body.has-bulk .toast { bottom: 96px; }
 .trip.compact .c-cat { margin-top: 0; }
 .trip.compact .c-cat .pill { font-size: 12px; }
 /* What needs you: its own heading on top. */
-.day.day-todo h3 { color: #b86f00; }
-@media (prefers-color-scheme: dark) { .day.day-todo h3 { color: #f0a830; } }
+.day.day-todo h3 { color: var(--warn-text); }
 @media (max-width: 959px) {
   .trip.compact { grid-template-columns: auto minmax(0, 1fr) auto auto; grid-template-areas: "pick main km edit"; align-items: center; }
   .trip.compact .c-cat { display: none; }
@@ -214,8 +212,9 @@ button.icon .ico { vertical-align: middle; }
 .private-note .ico, .trip.compact .route .ico { vertical-align: -2px; }
 
 /* Month card: one bar split by category, the money, and the month's days. Category colours as in the app. */
-:root { --cat-business: #077a5a; --cat-commute: #ad6200; --cat-personal: #8a94a1; --cat-unreviewed: #1d5fd0; }
-@media (prefers-color-scheme: dark) { :root { --cat-business: #3ddc97; --cat-commute: #ffb224; --cat-personal: #6d7684; --cat-unreviewed: #5aa9ff; } }
+/* Trip categories, on the design system hues (style.css). */
+:root { --cat-business: var(--accent); --cat-commute: oklch(57% 0.132 70); --cat-personal: oklch(66% 0.023 166); --cat-unreviewed: var(--info); }
+@media (prefers-color-scheme: dark) { :root { --cat-commute: var(--warn); --cat-personal: oklch(55% 0.02 166); } }
 .month-card { display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 28px; align-items: start; padding: 20px 22px; margin: 0 0 16px; }
 .m-top { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
 .m-km { font-size: 34px; font-weight: 800; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
@@ -233,7 +232,7 @@ button.icon .ico { vertical-align: middle; }
 .legend b { color: var(--text); font-variant-numeric: tabular-nums; }
 .legend .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
 .legend .dot.seg-unreviewed { box-shadow: inset 0 0 0 2px var(--cat-unreviewed); }
-.m-wait { margin: 12px 0 0; color: #d98a00; font-weight: 600; }
+.m-wait { margin: 12px 0 0; color: var(--warn); font-weight: 600; }
 
 .cal-head, .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
 .cal-head span { font-size: 11px; color: var(--muted); text-align: center; padding-bottom: 2px; }
@@ -244,7 +243,7 @@ button.cal-cell.biz { background: color-mix(in srgb, var(--cat-business) var(--t
 button.cal-cell:hover { outline: 2px solid var(--accent); outline-offset: -2px; }
 button.cal-cell:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .cal-cell.today { box-shadow: inset 0 0 0 2px var(--text); }
-.cal-cell.todo::after { content: ""; position: absolute; top: 3px; right: 3px; width: 6px; height: 6px; border-radius: 50%; background: #d98a00; }
+.cal-cell.todo::after { content: ""; position: absolute; top: 3px; right: 3px; width: 6px; height: 6px; border-radius: 50%; background: var(--warn); }
 
 /* Trip rows: a small sketch of the real route next to the time and the addresses. */
 .main-row { display: flex; align-items: center; gap: 12px; }

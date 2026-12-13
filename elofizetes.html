@@ -9,10 +9,27 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src https://rudnmzhfgnynlmjdrwoy.supabase.co; base-uri 'none'; form-action 'none'">
 <title>Trippo Pro előfizetés | Trippo</title>
 <meta name="description" content="Trippo Pro előfizetés a weben: havi vagy éves csomag, számla e-mailben.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Trippo">
+<meta property="og:locale" content="hu_HU">
+<meta property="og:title" content="Trippo Pro előfizetés">
+<meta property="og:description" content="Trippo Pro előfizetés a weben: havi vagy éves csomag, számla e-mailben.">
+<meta property="og:url" content="https://trippo.hu/elofizetes">
+<meta property="og:image" content="https://trippo.hu/images/og/elofizetes.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Trippo Pro előfizetés · Trippo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Trippo Pro előfizetés">
+<meta name="twitter:description" content="Trippo Pro előfizetés a weben: havi vagy éves csomag, számla e-mailben.">
+<meta name="twitter:image" content="https://trippo.hu/images/og/elofizetes.jpg">
+<meta name="theme-color" content="#f1f6f3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0a0e0c" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="favicon.png">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="kalkulator.css">
 <link rel="stylesheet" href="elofizetes.css">
+<script src="/micro.js" defer></script>
 </head>
 <body>
 <header class="bar">
@@ -21,7 +38,7 @@
     <nav class="bar-nav"><a href="fiokom">Útjaim</a></nav>
   </div>
 </header>
-<main class="doc" id="app"><p class="muted">Betöltés…</p></main>
+<main class="doc" id="app"><div class="skeleton" aria-busy="true" aria-label="Betöltés"><p class="shimmer-text">Betöltés…</p><div class="sk h"></div><div class="sk w80"></div><div class="sk card"></div><div class="sk card"></div></div></main>
 <div class="doc"><p class="muted tax-foot">Az oldalainkon közölt adózási információ általános tájékoztató, nem adótanácsadás.</p></div>
 <noscript><p class="muted">Ehhez az oldalhoz JavaScript szükséges.</p></noscript>
 <script src="vendor/supabase-2.118.0.js"></script>

@@ -53,7 +53,7 @@ document.addEventListener('DOMContentLoaded', () => {
   film.controls = false;
   toggle.hidden = false;
   let paused = false;
-  const label = () => (toggle.textContent = paused ? 'Lejátszás' : 'Szünet');
+  const label = () => (window.Micro ? window.Micro.haze(toggle, paused ? 'Lejátszás' : 'Szünet') : (toggle.textContent = paused ? 'Lejátszás' : 'Szünet'));
   toggle.addEventListener('click', () => {
     paused = !paused;
     label();
@@ -146,7 +146,7 @@ document.addEventListener('DOMContentLoaded', () => {
       }
       panel.setAttribute('aria-labelledby', tab.id);
       const caption = document.getElementById('shot-caption');
-      if (caption) caption.textContent = tab.querySelector('span')?.textContent ?? '';
+      if (caption) window.Micro ? window.Micro.haze(caption, tab.querySelector('span')?.textContent ?? '') : (caption.textContent = tab.querySelector('span')?.textContent ?? '');
       if (img.getAttribute('src') !== tab.dataset.src) {
         img.classList.add('swap');
         const next = new Image();

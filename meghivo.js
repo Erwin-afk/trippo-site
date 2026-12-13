@@ -49,10 +49,12 @@ async function main() {
   // The address bar shows the tidy form, whatever was typed or scanned.
   if (fromPath !== pretty) history.replaceState(null, '', `/meghivo/${pretty}`);
 
+  const copyFx = window.Micro?.copyButton($('copy'));
   $('copy').addEventListener('click', async () => {
     try {
       await navigator.clipboard.writeText(pretty);
-      $('copy').textContent = 'Kimásolva';
+      if (copyFx) copyFx.done('Kimásolva');
+      else $('copy').textContent = 'Kimásolva';
     } catch {
       getSelection()?.selectAllChildren($('code'));
     }

@@ -78,17 +78,23 @@
     hero.classList.add('has-snow');
     const snow = make('div', 'snow');
     snow.setAttribute('aria-hidden', 'true');
-    for (let i = 0; i < 22; i++) {
-      const flake = make('span', 'flake');
-      const size = 3 + Math.random() * 4;
-      flake.style.setProperty('--x', `${Math.random() * 100}%`);
-      flake.style.setProperty('--size', `${size.toFixed(1)}px`);
-      flake.style.setProperty('--drift', `${(Math.random() * 60 - 30).toFixed(0)}px`);
-      flake.style.setProperty('--time', `${(9 + Math.random() * 9).toFixed(1)}s`);
-      flake.style.setProperty('--delay', `${(-Math.random() * 18).toFixed(1)}s`);
-      snow.append(flake);
-    }
     hero.prepend(snow);
+    // A few flakes per frame: all 22 at once cost one long frame on a slow phone.
+    let left = 22;
+    const add = () => {
+      for (let i = 0; i < 3 && left > 0; i++, left--) {
+        const flake = make('span', 'flake');
+        const size = 3 + Math.random() * 4;
+        flake.style.setProperty('--x', `${Math.random() * 100}%`);
+        flake.style.setProperty('--size', `${size.toFixed(1)}px`);
+        flake.style.setProperty('--drift', `${(Math.random() * 60 - 30).toFixed(0)}px`);
+        flake.style.setProperty('--time', `${(9 + Math.random() * 9).toFixed(1)}s`);
+        flake.style.setProperty('--delay', `${(-Math.random() * 18).toFixed(1)}s`);
+        snow.append(flake);
+      }
+      if (left > 0) requestAnimationFrame(add);
+    };
+    requestAnimationFrame(add);
   }
 
   const HOLIDAY_TEXT = 'Ünnepi ügyfélszolgálat: december 24. mostantól munkaszüneti nap. December 24. és január 2. között 1–2 munkanapon belül válaszolunk.';
@@ -135,7 +141,11 @@
 
   const run = () => {
     odometerStrip();
-    snowfall();
+    // After the hero's entrance (about 1 s), when the browser is idle: never during it.
+    const idle = window.requestIdleCallback || ((f) => setTimeout(f, 1));
+    const later = () => setTimeout(() => idle(snowfall, { timeout: 2000 }), 1200);
+    if (document.readyState === 'complete') later();
+    else addEventListener('load', later, { once: true });
     holidayNote();
     newYearCard();
   };
