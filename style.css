@@ -497,7 +497,10 @@ mark { background: color-mix(in oklab, var(--accent) 20%, transparent); color: i
 @supports (hanging-punctuation: first) { .hang-quote { text-indent: 0; } }
 /* One left edge: sections, their titles and their content start where the logo starts. */
 .section .center { text-align: left; }
-.section .prices, .section .compare-wrap, .section .ticks-center, .section .faq, .section .film-wrap { margin-left: 0; margin-right: auto; }
+.section .prices, .section .compare-wrap, .section .ticks-center, .section .film-wrap { margin-left: 0; margin-right: auto; }
+/* The FAQ box is itself the page column: it stays centred like every .wrap, only its text keeps the reading width. */
+.wrap.faq { max-width: 1080px; margin-left: auto; margin-right: auto; }
+.wrap.faq > * { max-width: 760px; }
 .section .film-wrap, .section .compare-wrap { max-width: none; }
 
 /* ---- Micro-interactions (micro.js). Calm: 150–300 ms, eased, no overshoot; transform and opacity only.
@@ -568,8 +571,9 @@ input[type="search"]::-webkit-search-cancel-button { display: none; }
 .loaded-in { animation: fade .3s var(--ease-out) both; }
 
 /* Text reveal: section titles rise into view through a mask, line by line. */
-.js .section .title.reveal { opacity: 1; transform: none; clip-path: inset(0 0 100% 0); transition: clip-path .7s var(--ease-out) var(--delay, 0ms); }
-.js .section .title.reveal.in { clip-path: inset(0 0 -10% 0); }
+/* A mask, not a clip-path: a clip-path hides the title from the scroll observer too, so it would never reveal. */
+.js .section .title.reveal { opacity: 1; transform: none; -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 45%, rgba(0,0,0,.6) 48%, rgba(0,0,0,.25) 51%, transparent 55%); mask-image: linear-gradient(to bottom, #000 0%, #000 45%, rgba(0,0,0,.6) 48%, rgba(0,0,0,.25) 51%, transparent 55%); -webkit-mask-size: 100% 220%; mask-size: 100% 220%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-position: 0 100%; mask-position: 0 100%; transition: -webkit-mask-position .7s var(--ease-out) var(--delay, 0ms), mask-position .7s var(--ease-out) var(--delay, 0ms); }
+.js .section .title.reveal.in { -webkit-mask-position: 0 0; mask-position: 0 0; }
 
 /* Number pop-in: each digit of a price slides up into place, one after another. */
 .pop-num { display: inline-flex; overflow: hidden; vertical-align: bottom; }
@@ -582,7 +586,7 @@ input[type="search"]::-webkit-search-cancel-button { display: none; }
 
 /* Learn-more arrow and card stack: guide cards show the cards behind them and an arrow that moves on. */
 .guides a { position: relative; }
-.guides a b { display: inline-flex; align-items: baseline; gap: 6px; }
+.guides a b { display: flex; align-items: baseline; gap: 6px; }
 .guides a b::after { content: ""; width: 14px; height: 10px; flex: none; background: var(--accent); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 10'%3E%3Cpath d='M1 5h11M8 1l4 4-4 4' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 10'%3E%3Cpath d='M1 5h11M8 1l4 4-4 4' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat; opacity: 0; transform: translateX(-4px); transition: opacity .2s var(--ease-out), transform .2s var(--ease-out); }
 .guides a:hover b::after, .guides a:focus-visible b::after { opacity: 1; transform: none; }
 .guides a::before, .guides a::after { content: ""; position: absolute; left: 10px; right: 10px; bottom: 0; height: 12px; border: 1px solid var(--line); border-top: 0; border-radius: 0 0 14px 14px; background: var(--card); z-index: -1; transform: translateY(0); opacity: 0; transition: transform .22s var(--ease-out), opacity .22s var(--ease-out); }
