@@ -139,9 +139,14 @@
           <option value="76:d">Dízel, 2001–3000 cm³</option>
           <option value="95:d">Dízel, 3000 cm³ fölött</option>
         </select>
+        <fieldset class="saver-mode">
+          <legend class="saver-label">Hogyan számolod el?</legend>
+          <label><input type="radio" name="saver-mode" value="order" checked><span>Rendelvény vagy tételes</span></label>
+          <label><input type="radio" name="saver-mode" value="flat"><span>Átalányadó vagy KATA</span></label>
+        </fieldset>
       </div>
       <div class="saver-result" aria-live="polite">
-        <span>Havonta</span>
+        <span id="saver-month-label">Havonta</span>
         <b id="saver-month">76 180 Ft</b>
         <span>Egy évben</span>
         <b id="saver-year" class="small">914 160 Ft</b>

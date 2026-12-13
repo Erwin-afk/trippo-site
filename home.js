@@ -107,10 +107,18 @@ document.addEventListener('DOMContentLoaded', () => {
     };
     frames.set(id, requestAnimationFrame(step));
   };
+  // Átalányadó or KATA: the car's cost isn't booked separately, so no money; the log only proves the km.
+  const flat = () => document.querySelector('input[name="saver-mode"]:checked')?.value === 'flat';
+  const monthLabel = document.getElementById('saver-month-label');
   const paint = () => {
     const [norm, fuel] = car.value.split(':');
     const kms = Number(km.value);
-    const month = Math.floor((kms * Number(norm) * PRICE[fuel] * 100 + 50000) / 100000) + kms * RATE;
+    const full = Math.floor((kms * Number(norm) * PRICE[fuel] * 100 + 50000) / 100000) + kms * RATE;
+    const month = flat() ? 0 : full;
+    if (monthLabel) {
+      const text = flat() ? 'Havonta, átalányadónál vagy katánál' : 'Havonta';
+      window.Micro ? window.Micro.haze(monthLabel, text) : (monthLabel.textContent = text);
+    }
     km.style.setProperty('--fill', ((kms - km.min) / (km.max - km.min)) * 100 + '%');
     document.getElementById('saver-km-text').textContent = money(kms) + ' km';
     countTo('saver-month', month);
@@ -118,6 +126,7 @@ document.addEventListener('DOMContentLoaded', () => {
   };
   km.addEventListener('input', paint);
   car.addEventListener('change', paint);
+  document.querySelectorAll('input[name="saver-mode"]').forEach((r) => r.addEventListener('change', paint));
   paint();
   if (!window.navPrices) return;
   window.navPrices.then((months) => {
