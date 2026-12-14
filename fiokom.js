@@ -877,6 +877,7 @@ function dashboard() {
       ${close ? '' : '<button class="primary" id="add-trip">+ Út hozzáadása</button>'}
     </div>
     <div id="trips">${tripList()}</div>
+    <p class="print-note">A nyitott hónap útjainak nyomtatása és a havi Excel a Trippo Pro része. Az appban kapcsolhatod be: Beállítások › Trippo Pro.</p>
     ${yearCloses.length ? `<div class="card year"><div><b>${esc(year)}</b><span class="muted"> · ${yearCloses.length} lezárt hónap</span></div><button id="year-xlsx">Éves összesítő (Excel)</button></div>` : ''}
     <datalist id="dl-purpose">${options(frequent('purpose'))}</datalist>
     <datalist id="dl-partner">${options(frequent('partner_name'))}</datalist>
@@ -885,6 +886,8 @@ function dashboard() {
   `);
   bindDashboard(close, yearCloses, year);
   bindCalendar();
+  // The browser's own print (Ctrl+P) of an open month without Pro prints a note instead of the trip list.
+  document.body.classList.toggle('print-locked', !state.demo && !state.pro && !close);
 }
 
 /** Totals, the status line and the estimate follow every change. */
