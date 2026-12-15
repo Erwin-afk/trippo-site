@@ -16,6 +16,8 @@
 .calc-result b.norm-how { white-space: normal; text-align: right; font-weight: 600; }
 .calc-result .sum span { color: var(--text); font-weight: 700; }
 .calc-result .sum b { font-size: 20px; }
+.calc-result b.say { white-space: normal; text-align: right; }
+.calc-result .sum b.say { font-size: 17px; }
 .calc-form label small.muted { display: block; margin-top: 6px; font-size: 13px; font-weight: 400; }
 .calc-form label.check { display: flex; align-items: center; gap: 10px; min-height: 44px; align-self: end; }
 .calc-form label.check input { width: 22px; height: 22px; margin: 0; padding: 0; flex: none; accent-color: var(--accent); }
