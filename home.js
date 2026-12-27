@@ -42,34 +42,55 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 });
 
-/* Film: plays silently while in view. With reduced motion it waits for a press on the controls. */
+/* Films: each plays silently while in view; the story has music, on a press. With reduced motion they wait for a press on the controls. */
 document.addEventListener('DOMContentLoaded', () => {
-  const film = document.getElementById('film');
-  const toggle = document.getElementById('film-toggle');
-  if (!film || !toggle) return;
-  if (matchMedia('(max-width: 760px)').matches) film.poster = film.dataset.posterTall;
-  if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const tall = matchMedia('(max-width: 760px)').matches;
+  const still = !('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const say = (button, text) => (window.Micro ? window.Micro.haze(button, text) : (button.textContent = text));
 
-  film.controls = false;
-  toggle.hidden = false;
-  let paused = false;
-  const label = () => (window.Micro ? window.Micro.haze(toggle, paused ? 'Lejátszás' : 'Szünet') : (toggle.textContent = paused ? 'Lejátszás' : 'Szünet'));
-  toggle.addEventListener('click', () => {
-    paused = !paused;
-    label();
-    if (paused) film.pause();
-    else film.play().catch(() => {});
+  document.querySelectorAll('.film-wrap').forEach((wrap) => {
+    const film = wrap.querySelector('.film');
+    const buttons = wrap.querySelector('.film-buttons');
+    if (!film || !buttons) return;
+    if (tall) film.poster = film.dataset.posterTall;
+    if (still) return;
+
+    film.controls = false;
+    buttons.hidden = false;
+    const toggle = buttons.querySelector('.film-pause');
+    const sound = buttons.querySelector('.film-sound');
+    let paused = false;
+    const play = () => film.play().catch(() => {});
+    const setPaused = (next) => {
+      if (paused === next) return;
+      paused = next;
+      say(toggle, paused ? 'Lejátszás' : 'Szünet');
+    };
+    toggle.addEventListener('click', () => {
+      setPaused(!paused);
+      if (paused) film.pause();
+      else play();
+    });
+    sound?.addEventListener('click', () => {
+      film.muted = !film.muted;
+      say(sound, film.muted ? 'Zene be' : 'Zene ki');
+      if (film.muted) return;
+      // The music tells the story too, so it starts with the first scene.
+      film.currentTime = 0;
+      setPaused(false);
+      play();
+    });
+    new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) film.pause();
+        else if (!paused) {
+          film.preload = 'auto';
+          play();
+        }
+      },
+      { threshold: 0.35 },
+    ).observe(film);
   });
-  new IntersectionObserver(
-    ([entry]) => {
-      if (!entry.isIntersecting) film.pause();
-      else if (!paused) {
-        film.preload = 'auto';
-        film.play().catch(() => {});
-      }
-    },
-    { threshold: 0.35 },
-  ).observe(film);
 });
 
 /* Savings slider: same sum as the app, with the latest NAV price (live from nav-prices.js). */

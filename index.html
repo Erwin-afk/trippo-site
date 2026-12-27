@@ -83,13 +83,13 @@
 
 <section class="section film-section">
   <div class="wrap">
-    <h2 class="title center">Nézd meg 26 másodpercben</h2>
+    <h2 class="title center">Ismerős a hónap vége?</h2>
     <div class="film-wrap">
-      <video class="film" id="film" controls muted loop playsinline preload="none" poster="images/film-16x9.webp" data-poster-tall="images/film-9x16.webp" aria-label="Rövid animáció: a Trippo magától rögzíti az utat, egy húzással besorolod, hónap végén egy koppintással kész, és a könyvelőd is látja. Hang nélkül.">
-        <source src="videos/trippo-9x16.mp4" type="video/mp4" media="(max-width: 760px)">
-        <source src="videos/trippo-16x9.mp4" type="video/mp4">
+      <video class="film" controls muted loop playsinline preload="none" poster="images/tortenet-16x9.webp" data-poster-tall="images/tortenet-9x16.webp" aria-label="Rajzolt történet: egy kis autó egész hónapban úton van, hónap végén a könyvelő kéri az útnyilvántartást, és semmi nincs meg. Ugyanez a hónap a Trippóval: az utak maguktól rögzülnek, egy húzással besorolod őket, és kész a papír. Zenével, beszéd nélkül.">
+        <source src="videos/tortenet-9x16.mp4" type="video/mp4" media="(max-width: 760px)">
+        <source src="videos/tortenet-16x9.mp4" type="video/mp4">
       </video>
-      <button class="film-toggle" id="film-toggle" type="button" hidden>Szünet</button>
+      <div class="film-buttons" hidden><button class="film-toggle film-sound" type="button">Zene be</button><button class="film-toggle film-pause" type="button">Szünet</button></div>
     </div>
   </div>
 </section>
@@ -102,6 +102,14 @@
       <li><div class="scene scene-swipe" aria-hidden="true"><div class="swipe-under"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>Üzleti</div><div class="swipe-card"><div class="swipe-text"><b>Otthon → Győr</b><span>07:00 · 118 km</span></div><span class="swipe-tag tag-new">Új</span><span class="swipe-tag tag-biz">Üzleti</span></div><div class="swipe-hint"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg></div></div><span class="step-num">2</span><h3>Elhúzod</h3><p>Jobbra üzleti, balra magán, felfelé munkába járás. A visszatérő utakat idővel magától besorolja.</p></li>
       <li><div class="scene scene-paper" aria-hidden="true"><div class="paper"><div class="paper-head"><b>Útnyilvántartás</b><span>október</span></div><i style="--r:0"></i><i style="--r:1"></i><i style="--r:2"></i><div class="paper-sum"><span>Térítés</span><b>74 001 Ft</b></div></div><div class="sent"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Elküldve a könyvelőnek</div></div><span class="step-num">3</span><h3>Kész a papír</h3><p>Hónap végén lezárod, és mehet a PDF és az Excel a könyvelődnek. Ha megosztod vele, a könyvelői portálon magától látja.</p></li>
     </ol>
+    <h3 class="film-title">Így néz ki az appban, 26 másodpercben</h3>
+    <div class="film-wrap">
+      <video class="film" controls muted loop playsinline preload="none" poster="images/film-16x9.webp" data-poster-tall="images/film-9x16.webp" aria-label="Rövid animáció: a Trippo magától rögzíti az utat, egy húzással besorolod, hónap végén egy koppintással kész, és a könyvelőd is látja. Hang nélkül.">
+        <source src="videos/trippo-9x16.mp4" type="video/mp4" media="(max-width: 760px)">
+        <source src="videos/trippo-16x9.mp4" type="video/mp4">
+      </video>
+      <div class="film-buttons" hidden><button class="film-toggle film-pause" type="button">Szünet</button></div>
+    </div>
   </div>
 </section>
 
